@@ -1,0 +1,9 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}Chatbot{% endblock %}
+{% block chatfab %}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>✨ AI study assistant</h1><p>Ask questions about your subjects. Answers use your lessons. Needs internet.</p></div>
+  <select id="chat-context" style="width:auto;min-width:240px"><option value="">General help</option>{% for o in offerings %}<option value="{{ o.pk }}">{{ o.subject.code }} – {{ o.subject.title }}</option>{% endfor %}</select></div>
+<div class="card chat-page" id="chat-page" data-mode="student"></div>
+{% endblock %}

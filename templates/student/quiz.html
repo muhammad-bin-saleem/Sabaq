@@ -1,0 +1,46 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}Quiz{% endblock %}
+{% block chat_offering %}{{ o.pk }}{% endblock %}
+{% block content %}
+<span class="crumb"><a href="{{ quiz.lesson.url }}">← {{ quiz.lesson.title }}</a></span>
+<div class="page-head"><div><h1>Quiz: {{ quiz.lesson.title }}</h1><p><span class="pill ai">AI-generated</span> · works offline</p></div>
+  {% if best %}<span class="pill ok">Best: {{ best.score }}/{{ best.total }}</span>{% endif %}</div>
+{{ questions_data|json_script:"questions-data" }}
+<div id="quiz" data-quiz="{{ quiz.pk }}"></div>
+<div class="row"><button id="finish" class="btn">{% icon 'check' 18 %} {% if can_submit %}Finish quiz{% else %}Check answers{% endif %}</button><span id="result" class="status-line"></span></div>
+{% endblock %}
+{% block scripts %}
+<script>
+const canSubmit = {{ can_submit|yesno:"true,false" }};
+const questions = JSON.parse(document.getElementById('questions-data').textContent);
+const box = document.getElementById('quiz');
+questions.forEach((q, i) => {
+  const d = document.createElement('div'); d.className = 'card q-card';
+  const h = document.createElement('h3'); h.textContent = (i + 1) + '. ' + q.text; d.appendChild(h);
+  q.options.forEach((opt, j) => {
+    const l = document.createElement('label'); l.className = 'opt'; l.dataset.q = q.id; l.dataset.j = j;
+    const r = document.createElement('input'); r.type = 'radio'; r.name = 'q' + q.id; r.value = j;
+    l.append(r, document.createTextNode(opt)); d.appendChild(l);
+  });
+  box.appendChild(d);
+});
+let done = false;
+document.getElementById('finish').addEventListener('click', async () => {
+  if (done) return; done = true;
+  const answers = {}; let score = 0;
+  questions.forEach((q) => {
+    const c = document.querySelector('input[name=q' + q.id + ']:checked');
+    if (c) { answers[q.id] = parseInt(c.value, 10); if (answers[q.id] === q.correct) score++; }
+    document.querySelectorAll('label.opt[data-q="' + q.id + '"]').forEach((l) => {
+      const j = parseInt(l.dataset.j, 10);
+      if (j === q.correct) l.classList.add('right'); else if (c && parseInt(c.value, 10) === j) l.classList.add('wrong');
+      l.querySelector('input').disabled = true;
+    });
+  });
+  let note = '';
+  if (canSubmit) { const s = await LMS.queueItem({ type: 'quiz', quiz_id: box.dataset.quiz, answers }); note = s === 'synced' ? ' ✅ Saved.' : ' 📴 Saved on this device, will upload when online.'; }
+  document.getElementById('result').innerHTML = '<span class="score-big">' + score + ' / ' + questions.length + '</span>' + note;
+});
+</script>
+{% endblock %}

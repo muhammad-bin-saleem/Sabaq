@@ -1,0 +1,11 @@
+{% extends 'auth/base.html' %}
+{% load ui %}
+{% block title %}Offline{% endblock %}
+{% block card %}
+<div class="center">
+  <div class="done-check" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)">{% icon 'wifi' 44 %}</div>
+  <h1>You are offline</h1>
+  <p class="muted">This page was not saved on this device. Open the subject while online and press <b>“Save for offline use”</b>.</p>
+  <a class="btn" href="/">Go to my dashboard</a>
+</div>
+{% endblock %}

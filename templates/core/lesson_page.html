@@ -1,0 +1,25 @@
+{% extends 'layout.html' %}
+{% load ui wagtailcore_tags %}
+{% block title %}{{ page.title }}{% endblock %}
+{% block chat_offering %}{{ o.pk }}{% endblock %}
+{% block chat_lesson %}{{ page.pk }}{% endblock %}
+{% block content %}
+<span class="crumb">
+  <a href="{% if role == 'teacher' %}{% url 't_offering' o.pk %}{% elif role == 'admin' %}{% url 'admin_offering' o.pk %}{% else %}{% url 'offering_detail' o.pk %}{% endif %}">← {{ o.subject.title }}</a> / Lesson {{ lesson_no }}</span>
+<div class="page-head"><div><h1>{{ page.title }}</h1>{% if page.intro %}<p>{{ page.intro }}</p>{% endif %}</div>
+  <div class="row">
+    {% if role == 'teacher' %}<a class="btn ghost" href="{% url 'wagtailadmin_pages:edit' page.pk %}">{% icon 'edit' 18 %} Edit lesson</a>{% endif %}
+    {% if quiz %}<a class="btn" href="{% url 'quiz_take' quiz.pk %}">{% icon 'check-square' 18 %} Take the quiz</a>{% endif %}
+  </div></div>
+
+{% if page.ai_summary %}<div class="ai-box" style="margin-bottom:18px"><span class="pill ai">✨ AI summary</span><p style="margin:.6em 0 0">{{ page.ai_summary }}</p></div>{% endif %}
+
+<div class="card prose">
+  {% for block in page.body %}{% include_block block %}{% empty %}<p class="muted">This lesson has no content yet.</p>{% endfor %}
+</div>
+
+<div class="row" style="margin-top:18px;justify-content:space-between">
+  {% if prev_lesson %}<a class="btn ghost" href="{{ prev_lesson.url }}">← {{ prev_lesson.title|truncatechars:28 }}</a>{% else %}<span></span>{% endif %}
+  {% if next_lesson %}<a class="btn ghost" href="{{ next_lesson.url }}">{{ next_lesson.title|truncatechars:28 }} →</a>{% endif %}
+</div>
+{% endblock %}

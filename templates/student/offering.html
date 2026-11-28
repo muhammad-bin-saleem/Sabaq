@@ -1,0 +1,51 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}{{ o.subject.title }}{% endblock %}
+{% block chat_offering %}{{ o.pk }}{% endblock %}
+{% block content %}
+<span class="crumb"><a href="{% url 'student_subjects' %}">Subjects</a> / {{ o.subject.code }}</span>
+<div class="page-head"><div><h1>{{ o.subject.title }}</h1>
+  <p>{{ o.teacher.display_name }} · {{ o.program.code }}-{{ o.semester_no }}{{ o.section }} · {{ o.subject.credit_hours }} credit hours{% if o.schedule %} · {{ o.schedule }}{% endif %}</p></div>
+  <div><button id="save-offline" class="btn ghost">{% icon 'download' 18 %} Save for offline use</button><div id="save-result" class="muted small"></div></div></div>
+{{ offline_urls|json_script:"offline-urls" }}
+
+<div class="grid stats">
+  <div class="card stat"><span class="ic">{% icon 'book' 22 %}</span><div><b data-count="{{ lessons|length }}">0</b><span>Lessons</span></div></div>
+  <div class="card stat"><span class="ic">{% icon 'check-square' 22 %}</span><div><b>{% if att.percent is None %}–{% else %}{{ att.percent }}%{% endif %}</b><span>Attendance</span></div></div>
+  <div class="card stat"><span class="ic">{% icon 'trend' 22 %}</span><div><b>{% if marks.out_of %}{{ marks.obtained|floatformat:"-1" }}/{{ marks.out_of }}{% else %}–{% endif %}</b><span>Assignment marks</span></div></div>
+</div>
+
+<div data-tabs>
+  <div class="tabs"><button data-tab="lessons">Lessons</button><button data-tab="assignments">Assignments</button><button data-tab="notices">Notices</button><button data-tab="attendance">Attendance</button></div>
+
+  <div class="panel" data-panel="lessons"><div class="grid">
+    {% for l in lessons %}
+      <a class="card hover-lift" href="{{ l.p.url }}"><span class="top-line"></span>
+        <div class="row"><span class="code-tag">Lesson {{ forloop.counter }}</span>{% if l.p.ai_summary %}<span class="pill ai">AI summary</span>{% endif %}{% if l.quiz %}<span class="pill ok">Quiz</span>{% endif %}</div>
+        <h3 style="margin-top:8px">{{ l.p.title }}</h3><p class="muted small">{{ l.p.intro|truncatechars:110 }}</p></a>
+    {% empty %}<div class="card empty"><span class="big">📖</span>Your teacher has not published lessons yet.</div>{% endfor %}
+  </div></div>
+
+  <div class="panel" data-panel="assignments"><div class="card"><div class="list">
+    {% for r in rows %}
+      <a class="list-item" href="{% url 'assignment_detail' r.a.pk %}"><span class="ic">{% icon 'clipboard' %}</span>
+        <span class="grow"><strong>{{ r.a.title }}</strong><small>{% if r.a.due_date %}Due {{ r.a.due_date|date:"d M Y" }}{% else %}No due date{% endif %} · {{ r.a.max_marks }} marks</small></span>
+        {% if r.s and r.s.marks is not None %}<b>{{ r.s.marks|floatformat:"-1" }}/{{ r.a.max_marks }}</b>{% endif %}
+        <span class="pill {% if r.status == 'graded' %}ok{% elif r.status == 'overdue' %}bad{% elif r.status == 'submitted' %}{% else %}warn{% endif %}">{{ r.status }}</span></a>
+    {% empty %}<div class="empty">No assignments yet.</div>{% endfor %}
+  </div></div></div>
+
+  <div class="panel" data-panel="notices"><div class="stack">
+    {% for a in notices %}<div class="card"><strong>{{ a.title }}</strong> <small class="muted">· {{ a.created_at|date:"d M" }}</small><p>{{ a.body|linebreaksbr }}</p></div>
+    {% empty %}<div class="card empty">No notices for this subject.</div>{% endfor %}
+  </div></div>
+
+  <div class="panel" data-panel="attendance"><div class="card">
+    <div class="row" style="margin-bottom:10px">{% include 'partials/ring.html' with pct=att.percent %}
+      <div><b>{{ att.present }} of {{ att.total }} classes attended</b><br><small class="muted">Keep above 75% to stay safe.</small></div></div>
+    <div class="list">{% for r in recs %}
+      <div class="list-item"><span class="ic">{% icon 'calendar' %}</span><span class="grow">{{ r.session.date|date:"l, d M Y" }}</span><span class="pill {% if r.present %}ok{% else %}bad{% endif %}">{% if r.present %}Present{% else %}Absent{% endif %}</span></div>
+    {% empty %}<div class="empty">No attendance recorded yet.</div>{% endfor %}</div>
+  </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}Notices{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>University notices</h1><p>Visible to every student and teacher</p></div></div>
+<div class="grid cols-2">
+  <div class="card"><h2>New notice</h2><form method="post">{% csrf_token %}{% for field in form %}{% include 'partials/field.html' %}{% endfor %}<button class="btn">{% icon 'send' 18 %} Send to everyone</button></form></div>
+  <div class="card"><h2>Sent</h2><div class="list">{% for a in items %}<div class="list-item"><span class="ic">{% icon 'bell' %}</span><span class="grow"><strong>{{ a.title }}</strong><small>{{ a.created_at|date:"d M Y" }}</small></span></div>{% empty %}<div class="empty">Nothing yet.</div>{% endfor %}</div></div>
+</div>
+{% endblock %}

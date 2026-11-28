@@ -1,0 +1,37 @@
+{% load static ui %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Welcome{% endblock %} · {{ SITE_NAME }}</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="icon" href="{% static 'icons/icon-192.png' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-uid="">
+<div class="auth">
+  <section class="auth-hero">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+    <div class="brand" style="position:relative">{% include 'partials/logo.html' with uid='a' %}<span>{{ SITE_NAME }}</span></div>
+    <div style="position:relative">
+      <h1>{{ SITE_TAGLINE }}</h1>
+      <p>One university platform for students, teachers and administrators. Built to keep working where the internet doesn't.</p>
+    </div>
+    <div class="feat" style="position:relative">
+      <div>{% icon 'wifi' 22 %}<span><b>Offline first</b><br><small>Save lessons, take quizzes, mark attendance. Syncs later.</small></span></div>
+      <div>{% icon 'sparkles' 22 %}<span><b>AI study assistant</b><br><small>Summaries, quizzes and answers from your own lessons.</small></span></div>
+      <div>{% icon 'layers' 22 %}<span><b>Every program, every teacher</b><br><small>Departments, sections, attendance and results in one place.</small></span></div>
+    </div>
+  </section>
+  <section class="auth-side">
+    <button class="icon-btn theme-float" data-theme-toggle aria-label="Toggle dark mode">{% icon 'moon' %}</button>
+    <div class="auth-card">{% block card %}{% endblock %}</div>
+  </section>
+</div>
+<script src="{% static 'js/app.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,52 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}{{ o.subject.title }}{% endblock %}
+{% block chat_offering %}{{ o.pk }}{% endblock %}
+{% block content %}
+<span class="crumb"><a href="{% url 'teacher_sections' %}">My sections</a> / {{ o.subject.code }}</span>
+<div class="page-head"><div><h1>{{ o.subject.title }}</h1><p>{{ o.program.name }} · {{ o.short }} · {{ o.term }} · {{ students|length }} students</p></div>
+  <div class="row"><a class="btn" href="{% url 'attendance' o.pk %}">{% icon 'check-square' 18 %} Take attendance</a>
+    <a class="btn ghost" href="{% url 'gradebook' o.pk %}">{% icon 'bar' 18 %} Gradebook</a>
+    <button id="save-offline" class="btn ghost">{% icon 'download' 18 %} Save for offline</button></div></div>
+<div id="save-result" class="muted small" style="margin:-10px 0 10px"></div>
+{{ offline_urls|json_script:"offline-urls" }}
+
+<div data-tabs>
+  <div class="tabs"><button data-tab="lessons">Lessons</button><button data-tab="assignments">Assignments</button><button data-tab="students">Students</button><button data-tab="notices">Notices</button></div>
+
+  <div class="panel" data-panel="lessons">
+    <div class="row" style="margin-bottom:14px">
+      {% if add_url %}<a class="btn" href="{{ add_url }}">{% icon 'plus' 18 %} Add lesson (Wagtail editor)</a>{% endif %}
+      <span class="muted small">Add slides, videos, images and text with the editor. Then press ✨ to create an AI summary and quiz.</span></div>
+    <div class="stack">
+    {% for l in lessons %}
+      <div class="card hover-lift"><div class="row">
+        <span class="code-tag">Lesson {{ forloop.counter }}</span>
+        <strong class="grow">{{ l.p.title }}</strong>
+        {% if not l.p.live %}<span class="pill warn">Draft</span>{% endif %}
+        {% if l.p.ai_summary %}<span class="pill ai">AI summary</span>{% endif %}
+        {% if l.quiz %}<span class="pill ok">Quiz · {{ l.quiz.questions.count }}</span>{% endif %}</div>
+        <div class="row" style="margin-top:12px">
+          {% if l.p.live %}<a class="btn sm ghost" href="{{ l.p.url }}">{% icon 'eye' 16 %} View</a>{% endif %}
+          <a class="btn sm ghost" href="{{ l.edit_url }}">{% icon 'edit' 16 %} Edit</a>
+          <form method="post" action="{% url 'lesson_ai' l.p.pk %}" onsubmit="this.querySelector('button').textContent='✨ Working...';this.querySelector('button').disabled=true">{% csrf_token %}
+            <button class="btn sm">{% icon 'sparkles' 16 %} {% if l.quiz %}Regenerate{% else %}Generate{% endif %} AI summary + quiz</button></form></div></div>
+    {% empty %}<div class="card empty"><span class="big">📖</span>No lessons yet. Press “Add lesson” to write your first one.</div>{% endfor %}
+    </div></div>
+
+  <div class="panel" data-panel="assignments">
+    <a class="btn" href="{% url 'assignment_new' o.pk %}" style="margin-bottom:14px">{% icon 'plus' 18 %} New assignment</a>
+    <div class="card"><div class="list">
+    {% for a in assignments %}
+      <a class="list-item" href="{% url 'assignment_grade' a.pk %}"><span class="ic">{% icon 'clipboard' %}</span><span class="grow"><strong>{{ a.title }}</strong><small>{% if a.due_date %}Due {{ a.due_date|date:"d M" }} · {% endif %}{{ a.max_marks }} marks</small></span><span class="pill">{{ a.submissions.count }} submitted</span></a>
+    {% empty %}<div class="empty">No assignments yet.</div>{% endfor %}</div></div></div>
+
+  <div class="panel" data-panel="students"><div class="table-wrap"><table><thead><tr><th>Roll no</th><th>Name</th><th>Attendance</th></tr></thead><tbody>
+    {% for e in students %}<tr><td>{{ e.student.student_profile.roll_no }}</td><td>{{ e.student.display_name }}</td><td>—</td></tr>
+    {% empty %}<tr><td colspan="3" class="empty">No students enrolled yet.</td></tr>{% endfor %}</tbody></table></div></div>
+
+  <div class="panel" data-panel="notices"><a class="btn" href="{% url 'announce' o.pk %}" style="margin-bottom:14px">{% icon 'plus' 18 %} New announcement</a>
+    <div class="stack">{% for a in notices %}<div class="card"><strong>{{ a.title }}</strong> <small class="muted">· {{ a.created_at|date:"d M" }}</small><p>{{ a.body|linebreaksbr }}</p></div>
+    {% empty %}<div class="card empty">No announcements.</div>{% endfor %}</div></div>
+</div>
+{% endblock %}

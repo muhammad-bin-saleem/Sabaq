@@ -1,0 +1,9 @@
+{% extends 'layout.html' %}
+{% block title %}My sections{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My sections</h1><p>Every class you teach</p></div></div>
+<h2>This term</h2><div class="grid">
+{% for o in current %}<a class="card course-card hover-lift" href="{% url 't_offering' o.pk %}"><span class="top-line"></span><span class="code-tag">{{ o.subject.code }}</span><h3>{{ o.subject.title }}</h3><div class="meta">{{ o.program.code }}-{{ o.semester_no }}{{ o.section }} · {{ o.term }}</div></a>
+{% empty %}<div class="card empty">No sections this term.</div>{% endfor %}</div>
+{% if past %}<h2 style="margin-top:26px">Earlier terms</h2><div class="grid">{% for o in past %}<a class="card course-card hover-lift" href="{% url 't_offering' o.pk %}"><span class="code-tag">{{ o.subject.code }}</span><h3>{{ o.subject.title }}</h3><div class="meta">{{ o.term }}</div></a>{% endfor %}</div>{% endif %}
+{% endblock %}

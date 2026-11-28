@@ -1,0 +1,5 @@
+{% load ui %}
+<div class="ring {{ pct|pct_class }}" style="--p:{{ pct|default:0 }}" title="{{ label|default:'' }}">
+  <svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15.9"/><circle class="fg" cx="18" cy="18" r="15.9"/></svg>
+  <span>{% if pct is None %}–{% else %}{{ pct }}%{% endif %}</span>
+</div>

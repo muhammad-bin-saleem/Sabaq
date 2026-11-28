@@ -1,0 +1,6 @@
+{% load ui %}
+<div class="block slides-box">
+  <header>{% icon 'file' 20 %} {{ value.title }}<span style="flex:1"></span><a class="btn sm ghost" data-offline href="{{ value.file.url }}" download>{% icon 'download' 16 %} Download</a></header>
+  {% if value.file|is_pdf %}<iframe src="{{ value.file.url }}" data-offline-src="{{ value.file.url }}" title="{{ value.title }}" loading="lazy"></iframe>
+  {% else %}<p style="padding:16px;margin:0" class="muted">Open or download the file to view these slides.</p>{% endif %}
+</div>

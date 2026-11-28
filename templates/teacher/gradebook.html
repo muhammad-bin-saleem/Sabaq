@@ -1,0 +1,13 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}Gradebook{% endblock %}
+{% block content %}
+<span class="crumb"><a href="{% url 't_offering' o.pk %}">← {{ o.subject.title }}</a></span>
+<div class="page-head"><div><h1>Gradebook</h1><p>{{ o.subject.code }} · {{ o.short }}</p></div></div>
+<div class="table-wrap"><table><thead><tr><th>Roll no</th><th>Student</th>{% for a in assignments %}<th title="{{ a.title }}">{{ a.title|truncatechars:14 }}<br><small>/{{ a.max_marks }}</small></th>{% endfor %}<th>Total</th><th>Attendance</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.e.student.student_profile.roll_no }}</td><td><strong>{{ r.e.student.display_name }}</strong></td>
+  {% for c in r.cells %}<td>{% if c and c.marks is not None %}{{ c.marks|floatformat:"-1" }}{% elif c %}<span class="pill warn">ungraded</span>{% else %}<span class="muted">–</span>{% endif %}</td>{% endfor %}
+  <td><b>{% if r.summary.out_of %}{{ r.summary.obtained|floatformat:"-1" }}/{{ r.summary.out_of }}{% else %}–{% endif %}</b></td>
+  <td>{% if r.att.percent is None %}–{% else %}<span class="pill {% if r.att.percent < 75 %}bad{% else %}ok{% endif %}">{{ r.att.percent }}%</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="9" class="empty">No students.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}Grade {{ a.title }}{% endblock %}
+{% block content %}
+<span class="crumb"><a href="{% url 't_offering' o.pk %}#assignments">← {{ o.subject.title }}</a></span>
+<div class="page-head"><div><h1>{{ a.title }}</h1><p>{{ subs|length }} submitted · {{ missing|length }} not submitted · out of {{ a.max_marks }}</p></div></div>
+<form method="post">{% csrf_token %}
+<div class="stack">
+{% for s in subs %}
+  <div class="card"><div class="row"><span class="avatar">{{ s.student.initials }}</span><div class="grow"><strong>{{ s.student.display_name }}</strong><br><small class="muted">{{ s.student.student_profile.roll_no }} · {{ s.submitted_at|date:"d M, H:i" }}</small></div>
+    <div style="width:110px"><label>Marks / {{ a.max_marks }}</label><input type="number" step="0.5" min="0" max="{{ a.max_marks }}" name="marks_{{ s.id }}" value="{{ s.marks|default_if_none:''|stringformat:'s' }}"></div></div>
+    <p style="background:var(--surface2);padding:12px 14px;border-radius:12px;margin:12px 0">{{ s.text|linebreaksbr }}</p>
+    <input type="text" name="feedback_{{ s.id }}" value="{{ s.feedback }}" placeholder="Feedback for the student (optional)"></div>
+{% empty %}<div class="card empty"><span class="big">📭</span>No submissions yet.</div>{% endfor %}
+</div>
+{% if subs %}<button class="btn" style="margin-top:16px">{% icon 'check' 18 %} Save all marks</button>{% endif %}
+</form>
+{% if missing %}<div class="card" style="margin-top:22px"><h3>Not submitted</h3><p class="muted">{% for e in missing %}{{ e.student.display_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p></div>{% endif %}
+{% endblock %}

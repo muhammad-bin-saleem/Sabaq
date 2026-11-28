@@ -1,0 +1,28 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}{{ a.title }}{% endblock %}
+{% block chat_offering %}{{ o.pk }}{% endblock %}
+{% block content %}
+<span class="crumb"><a href="{% url 'offering_detail' o.pk %}">← {{ o.subject.title }}</a></span>
+<div class="page-head"><div><h1>{{ a.title }}</h1><p>{% if a.due_date %}Due {{ a.due_date|date:"l, d M Y" }} · {% endif %}{{ a.max_marks }} marks</p></div><span class="pill {% if status == 'graded' %}ok{% elif status == 'overdue' %}bad{% elif status == 'submitted' %}{% else %}warn{% endif %}">{{ status }}</span></div>
+<div class="card">{{ a.description|linebreaks|default:"No description." }}</div>
+{% if existing and existing.marks is not None %}
+  <div class="ai-box" style="margin-top:16px"><b>Marks: {{ existing.marks|floatformat:"-1" }} / {{ a.max_marks }}</b>{% if existing.feedback %}<p>{{ existing.feedback }}</p>{% endif %}</div>
+{% endif %}
+{% if can_submit %}
+<form id="assignment-form" method="post" class="card" style="margin-top:16px" data-assignment="{{ a.pk }}">{% csrf_token %}
+  <label for="text">Your answer {% if existing %}<span class="muted">(you can submit again to replace it)</span>{% endif %}</label>
+  <textarea id="text" name="text" rows="10" required>{{ existing.text }}</textarea>
+  <div class="row" style="margin-top:12px"><button class="btn">{% icon 'send' 18 %} Submit</button><span id="submit-msg" class="status-line"></span></div>
+  <p class="muted small">No internet? Submit anyway. It is saved on this device and uploads automatically later.</p>
+</form>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if can_submit %}
+<script>
+document.getElementById('assignment-form').addEventListener('submit', async (e) => {
+  e.preventDefault(); const f = e.target;
+  const status = await LMS.queueItem({ type: 'submission', assignment_id: f.dataset.assignment, text: f.text.value });
+  document.getElementById('submit-msg').textContent = status === 'synced' ? '✅ Submitted.' : '📴 Saved on this device. It will upload when you are back online.';
+});
+</script>{% endif %}{% endblock %}

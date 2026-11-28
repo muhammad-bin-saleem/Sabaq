@@ -1,0 +1,23 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My profile</h1><p>Your account details</p></div></div>
+<div class="grid cols-2">
+  <div class="card">
+    <div class="row" style="margin-bottom:14px"><span class="avatar" style="width:64px;height:64px;font-size:1.4rem">{{ user.initials }}</span>
+      <div><h2 style="margin:0">{{ user.display_name }}</h2><span class="pill">{{ role }}</span></div></div>
+    {% if user.student_profile %}
+      <p><b>Roll no:</b> {{ user.student_profile.roll_no }}<br><b>Program:</b> {{ user.student_profile.program }}<br><b>Semester:</b> {{ user.student_profile.semester_no }}</p>
+    {% elif user.teacher_profile %}<p><b>Department:</b> {{ user.teacher_profile.department }}</p>{% endif %}
+    <p class="muted small">Username: {{ user.username }}</p>
+    <a class="btn ghost sm" href="{% url 'password_change' %}">Change password</a>
+  </div>
+  <div class="card"><h2>Edit details</h2>
+    <form method="post">{% csrf_token %}
+      {% for field in form %}{% include 'partials/field.html' %}{% endfor %}
+      <button class="btn">Save changes</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

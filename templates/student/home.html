@@ -1,0 +1,44 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Hello, {{ user.first_name|default:user.username }} 👋</h1>
+  <p>{% if profile %}{{ profile.program.name }} · Semester {{ profile.semester_no }} · {{ profile.roll_no }}{% else %}Welcome back{% endif %}</p></div>
+  <a class="btn" href="{% url 'student_chat' %}">{% icon 'sparkles' 18 %} Ask the AI</a></div>
+
+<div class="grid stats">
+  <div class="card stat hover-lift"><span class="ic">{% icon 'book' 22 %}</span><div><b data-count="{{ stats.subjects }}">0</b><span>Subjects</span></div></div>
+  <div class="card stat hover-lift"><span class="ic">{% icon 'clipboard' 22 %}</span><div><b data-count="{{ stats.todo }}">0</b><span>To do</span></div></div>
+  <div class="card stat hover-lift"><span class="ic">{% icon 'check-square' 22 %}</span><div><b {% if stats.attendance is not None %}data-count="{{ stats.attendance }}" data-suffix="%"{% endif %}>{% if stats.attendance is None %}–{% else %}0{% endif %}</b><span>Attendance</span></div></div>
+  <div class="card stat hover-lift"><span class="ic">{% icon 'trend' 22 %}</span><div><b {% if stats.marks is not None %}data-count="{{ stats.marks }}" data-suffix="%"{% endif %}>{% if stats.marks is None %}–{% else %}0{% endif %}</b><span>Average marks</span></div></div>
+</div>
+
+<div class="section-title"><h2>My subjects</h2><a href="{% url 'student_subjects' %}">View all →</a></div>
+<div class="grid">
+{% for c in cards %}
+  <a class="card course-card hover-lift" href="{% url 'offering_detail' c.o.pk %}"><span class="top-line"></span>
+    <span class="code-tag">{{ c.o.subject.code }}</span>
+    <h3>{{ c.o.subject.title }}</h3>
+    <div class="meta">{{ c.o.teacher.display_name }} · {{ c.lessons }} lesson{{ c.lessons|pluralize }}</div>
+    <div class="mini">{% include 'partials/ring.html' with pct=c.att.percent label='Attendance' %}<span class="lbl">Attendance<br>{{ c.att.present }}/{{ c.att.total }} classes</span></div>
+  </a>
+{% empty %}<div class="card empty"><span class="big">📚</span>You are not enrolled in any subject yet. The admin office will enrol you.</div>{% endfor %}
+</div>
+
+<div class="grid cols-2" style="margin-top:28px">
+  <div class="card"><div class="section-title" style="margin-top:0"><h2>Upcoming work</h2><a href="{% url 'student_assignments' %}">All →</a></div>
+    <div class="list">
+    {% for r in todo %}
+      <a class="list-item" href="{% url 'assignment_detail' r.a.pk %}"><span class="ic">{% icon 'clipboard' %}</span>
+        <span class="grow"><strong>{{ r.a.title }}</strong><small>{{ r.a.offering.subject.code }}{% if r.a.due_date %} · due {{ r.a.due_date|date:"d M" }}{% endif %}</small></span>
+        <span class="pill {% if r.status == 'overdue' %}bad{% else %}warn{% endif %}">{{ r.status }}</span></a>
+    {% empty %}<div class="empty"><span class="big">🎉</span>Nothing pending. Great job!</div>{% endfor %}
+    </div></div>
+  <div class="card"><div class="section-title" style="margin-top:0"><h2>Latest notices</h2><a href="{% url 'announcements' %}">All →</a></div>
+    <div class="list">
+    {% for a in notices %}
+      <div class="list-item"><span class="ic">{% icon 'bell' %}</span><span class="grow"><strong>{{ a.title }}</strong><small>{% if a.offering %}{{ a.offering.subject.code }}{% else %}University{% endif %} · {{ a.created_at|date:"d M" }}</small></span></div>
+    {% empty %}<div class="empty">No notices.</div>{% endfor %}
+    </div></div>
+</div>
+{% endblock %}

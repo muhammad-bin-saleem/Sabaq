@@ -1,0 +1,16 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}Notices{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Notices</h1><p>Announcements from the university and your subjects</p></div></div>
+<div class="stack">
+{% for a in items %}
+  <div class="card hover-lift reveal"><span class="top-line"></span>
+    <div class="row"><strong>{{ a.title }}</strong>
+      {% if a.offering %}<span class="pill">{{ a.offering.subject.code }}</span>{% else %}<span class="pill ai">University</span>{% endif %}
+      <span class="grow"></span><small class="muted">{{ a.created_at|date:"d M Y" }}</small></div>
+    <p>{{ a.body|linebreaksbr }}</p><small class="muted">by {{ a.author.display_name }}</small>
+  </div>
+{% empty %}<div class="card empty"><span class="big">🔔</span>No notices yet.</div>{% endfor %}
+</div>
+{% endblock %}

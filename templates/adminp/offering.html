@@ -1,0 +1,22 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}{{ o.subject.title }}{% endblock %}
+{% block content %}
+<span class="crumb"><a href="{% url 'admin_offerings' %}">← Sections</a></span>
+<div class="page-head"><div><h1>{{ o.subject.title }}</h1><p>{{ o.subject.code }} · {{ o.program.name }} · {{ o.short }} · {{ o.term }} · Teacher: <a href="{% url 'admin_teachers' %}?q={{ o.teacher.username }}">{{ o.teacher.display_name }}</a></p></div><span class="pill ai">Monitoring view (read-only)</span></div>
+<div class="grid stats">
+  <div class="card stat"><span class="ic">{% icon 'users' 22 %}</span><div><b data-count="{{ rows|length }}">0</b><span>Students</span></div></div>
+  <div class="card stat"><span class="ic">{% icon 'book' 22 %}</span><div><b data-count="{{ lessons|length }}">0</b><span>Lessons</span></div></div>
+  <div class="card stat"><span class="ic">{% icon 'clipboard' 22 %}</span><div><b data-count="{{ assignments|length }}">0</b><span>Assignments</span></div></div>
+  <div class="card stat"><span class="ic">{% icon 'check-square' 22 %}</span><div><b>{% if att is None %}–{% else %}{{ att }}%{% endif %}</b><span>Avg attendance</span></div></div>
+</div>
+<div data-tabs><div class="tabs"><button data-tab="students">Students</button><button data-tab="lessons">Lessons</button><button data-tab="assignments">Assignments</button></div>
+  <div class="panel" data-panel="students"><div class="table-wrap"><table><thead><tr><th>Roll no</th><th>Name</th><th>Attendance</th><th>Marks</th></tr></thead><tbody>
+    {% for r in rows %}<tr><td>{{ r.e.student.student_profile.roll_no }}</td><td>{{ r.e.student.display_name }}</td><td>{% if r.att.percent is None %}–{% else %}<span class="pill {% if r.att.percent < 75 %}bad{% else %}ok{% endif %}">{{ r.att.percent }}%</span>{% endif %}</td><td>{% if r.marks.out_of %}{{ r.marks.obtained|floatformat:"-1" }}/{{ r.marks.out_of }}{% else %}–{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="4" class="empty">No students enrolled.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="panel" data-panel="lessons"><div class="card"><div class="list">{% for l in lessons %}<a class="list-item" href="{% if l.p.live %}{{ l.p.url }}{% else %}#{% endif %}"><span class="ic">{% icon 'book' %}</span><span class="grow"><strong>{{ l.p.title }}</strong></span>{% if not l.p.live %}<span class="pill warn">Draft</span>{% endif %}{% if l.quiz %}<span class="pill ok">Quiz</span>{% endif %}{% if l.p.ai_summary %}<span class="pill ai">AI</span>{% endif %}</a>
+    {% empty %}<div class="empty">No lessons yet.</div>{% endfor %}</div></div></div>
+  <div class="panel" data-panel="assignments"><div class="card"><div class="list">{% for a in assignments %}<div class="list-item"><span class="ic">{% icon 'clipboard' %}</span><span class="grow"><strong>{{ a.a.title }}</strong><small>{{ a.n }} submitted · {{ a.graded }} graded</small></span></div>
+    {% empty %}<div class="empty">No assignments.</div>{% endfor %}</div></div></div>
+</div>
+{% endblock %}

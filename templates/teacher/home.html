@@ -1,0 +1,29 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Welcome, {{ user.first_name|default:user.username }} 👋</h1><p>{{ today|date:"l, d F Y" }}</p></div>
+  <a class="btn" href="{% url 'teacher_chat' %}">{% icon 'sparkles' 18 %} AI assistant</a></div>
+<div class="grid stats">
+  <div class="card stat hover-lift"><span class="ic">{% icon 'layers' 22 %}</span><div><b data-count="{{ stats.sections }}">0</b><span>Sections this term</span></div></div>
+  <div class="card stat hover-lift"><span class="ic">{% icon 'users' 22 %}</span><div><b data-count="{{ stats.students }}">0</b><span>Students</span></div></div>
+  <div class="card stat hover-lift"><span class="ic">{% icon 'clipboard' 22 %}</span><div><b data-count="{{ stats.assignments }}">0</b><span>Assignments</span></div></div>
+  <div class="card stat hover-lift"><span class="ic">{% icon 'edit' 22 %}</span><div><b data-count="{{ stats.to_grade }}">0</b><span>To grade</span></div></div>
+</div>
+<div class="section-title"><h2>My sections</h2><a href="{% url 'teacher_sections' %}">All →</a></div>
+<div class="grid">
+{% for c in cards %}
+  <div class="card course-card hover-lift"><span class="top-line"></span>
+    <div class="row"><span class="code-tag">{{ c.o.subject.code }}</span><span class="pill">{{ c.o.short }}</span></div>
+    <h3 style="margin-top:8px"><a href="{% url 't_offering' c.o.pk %}" style="color:inherit">{{ c.o.subject.title }}</a></h3>
+    <div class="meta">{{ c.students }} students · {{ c.lessons }} lessons{% if c.o.schedule %}<br>{{ c.o.schedule }}{% endif %}</div>
+    <div class="mini">{% include 'partials/ring.html' with pct=c.att %}<span class="lbl">Avg attendance</span></div>
+    <div class="row" style="margin-top:14px"><a class="btn sm" href="{% url 'attendance' c.o.pk %}">{% icon 'check-square' 16 %} Attendance</a><a class="btn sm ghost" href="{% url 't_offering' c.o.pk %}">Open</a></div>
+  </div>
+{% empty %}<div class="card empty"><span class="big">📚</span>No sections assigned to you this term yet. The admin office assigns them.</div>{% endfor %}
+</div>
+<div class="card" style="margin-top:28px"><h2>Waiting to be graded</h2><div class="list">
+{% for s in to_grade %}
+  <a class="list-item" href="{% url 'assignment_grade' s.assignment.pk %}"><span class="ic">{% icon 'file' %}</span><span class="grow"><strong>{{ s.student.display_name }}</strong><small>{{ s.assignment.title }} · {{ s.assignment.offering.subject.code }}</small></span><small class="muted">{{ s.submitted_at|date:"d M, H:i" }}</small></a>
+{% empty %}<div class="empty"><span class="big">✅</span>All caught up.</div>{% endfor %}</div></div>
+{% endblock %}

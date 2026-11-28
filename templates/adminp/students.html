@@ -1,0 +1,12 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Students</h1><p>{{ profiles|length }} found</p></div></div>
+<form class="search"><input type="search" name="q" value="{{ q }}" placeholder="Search name, roll number or username"><select name="program"><option value="">All programs</option>{% for p in programs %}<option value="{{ p.pk }}" {% if prog == p.pk|stringformat:'s' %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select><button class="btn">Search</button></form>
+<div class="table-wrap"><table><thead><tr><th>Roll no</th><th>Name</th><th>Program</th><th>Sem</th><th>Status</th><th></th></tr></thead><tbody>
+{% for p in profiles %}<tr><td>{{ p.roll_no }}</td><td><strong>{{ p.user.display_name }}</strong></td><td>{{ p.program.code }}</td><td>{{ p.semester_no }}</td>
+  <td><span class="pill {% if p.user.approval_status == 'approved' %}ok{% elif p.user.approval_status == 'pending' %}warn{% else %}bad{% endif %}">{{ p.user.approval_status }}</span></td>
+  <td class="right"><a class="btn sm ghost" href="{% url 'admin_student' p.pk %}">{% icon 'eye' 16 %} Monitor</a></td></tr>
+{% empty %}<tr><td colspan="6" class="empty">No students found.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

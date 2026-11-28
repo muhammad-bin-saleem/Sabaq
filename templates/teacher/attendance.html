@@ -1,0 +1,38 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+<span class="crumb"><a href="{% url 't_offering' o.pk %}">← {{ o.subject.title }}</a></span>
+<div class="page-head"><div><h1>Attendance</h1><p>{{ o.subject.code }} · {{ o.short }} · works offline, syncs later</p></div>
+  <div class="row"><input type="date" id="day" value="{{ day|date:'Y-m-d' }}" style="width:auto"></div></div>
+<div class="row" style="margin-bottom:12px"><button type="button" id="mark-all-present" class="btn sm ghost">All present</button><button type="button" id="mark-all-absent" class="btn sm ghost">All absent</button>
+  {% if saved %}<span class="pill ok">Already saved for this date</span>{% endif %}</div>
+<form id="att-form" class="card" data-offering="{{ o.pk }}">
+  {% for r in rows %}
+    <div class="att-row" data-sid="{{ r.e.student.pk }}">
+      <span class="avatar">{{ r.e.student.initials }}</span>
+      <div class="grow"><strong>{{ r.e.student.display_name }}</strong><span class="roll">{{ r.e.student.student_profile.roll_no }}</span></div>
+      <div class="toggle"><input type="radio" id="p{{ r.e.student.pk }}" name="s{{ r.e.student.pk }}" value="1" {% if r.present %}checked{% endif %}><label class="p" for="p{{ r.e.student.pk }}">P</label>
+        <input type="radio" id="a{{ r.e.student.pk }}" name="s{{ r.e.student.pk }}" value="0" {% if not r.present %}checked{% endif %}><label class="a" for="a{{ r.e.student.pk }}">A</label></div>
+    </div>
+  {% empty %}<div class="empty">No students enrolled.</div>{% endfor %}
+  {% if rows %}<div class="row" style="margin-top:16px"><button class="btn">{% icon 'check' 18 %} Save attendance</button><span id="att-msg" class="status-line"></span></div>{% endif %}
+</form>
+{% if past %}<div class="card" style="margin-top:18px"><h3>Recent classes</h3><div class="chips">{% for s in past %}<a class="chip" href="?date={{ s.date|date:'Y-m-d' }}">{{ s.date|date:"d M" }}</a>{% endfor %}</div></div>{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+const day = document.getElementById('day');
+day.addEventListener('change', () => { if (navigator.onLine) location.search = '?date=' + day.value; });
+document.getElementById('att-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const marks = {};
+  document.querySelectorAll('.att-row').forEach((row) => {
+    const sid = row.dataset.sid; const c = row.querySelector('input[type=radio]:checked');
+    marks[sid] = !c || c.value === '1';
+  });
+  const status = await LMS.queueItem({ type: 'attendance', offering_id: e.target.dataset.offering, date: day.value, marks });
+  document.getElementById('att-msg').textContent = status === 'synced' ? '✅ Attendance saved.' : '📴 Saved on this device. It will upload when you are back online.';
+});
+</script>
+{% endblock %}

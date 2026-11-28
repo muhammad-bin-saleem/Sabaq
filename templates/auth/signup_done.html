@@ -1,0 +1,11 @@
+{% extends 'auth/base.html' %}
+{% load ui %}
+{% block title %}Request sent{% endblock %}
+{% block card %}
+<div class="center">
+  <div class="done-check">{% icon 'check' 44 %}</div>
+  <h1>Request sent!</h1>
+  <p class="muted">Your {{ role }} account is <b>waiting for admin approval</b>. You will be able to log in as soon as the university admin approves it.</p>
+  <a class="btn" href="{% url 'login' %}">Back to login</a>
+</div>
+{% endblock %}

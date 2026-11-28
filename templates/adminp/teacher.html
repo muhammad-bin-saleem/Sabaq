@@ -1,0 +1,14 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}{{ tp.user.display_name }}{% endblock %}
+{% block content %}
+<span class="crumb"><a href="{% url 'admin_teachers' %}">← Teachers</a></span>
+<div class="page-head"><div class="row"><span class="avatar" style="width:60px;height:60px;font-size:1.3rem">{{ tp.user.initials }}</span>
+  <div><h1 style="margin:0">{{ tp.user.display_name }}</h1><p>{{ tp.department.name }} · {{ tp.user.email }}{% if tp.user.phone %} · {{ tp.user.phone }}{% endif %}</p></div></div>
+  <span class="pill ai">Monitoring view (read-only)</span></div>
+<h2>Sections</h2>
+<div class="table-wrap"><table><thead><tr><th>Subject</th><th>Class</th><th>Term</th><th>Students</th><th>Lessons</th><th>Assignments</th><th>Attendance</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a href="{% url 'admin_offering' r.o.pk %}"><strong>{{ r.o.subject.code }}</strong> {{ r.o.subject.title }}</a></td><td>{{ r.o.short }}</td><td>{{ r.o.term }}</td><td>{{ r.students }}</td><td>{{ r.lessons }}</td><td>{{ r.assignments }}</td>
+  <td>{% if r.att is None %}–{% else %}<span class="pill {% if r.att < 75 %}bad{% else %}ok{% endif %}">{{ r.att }}%</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="empty">No sections assigned.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

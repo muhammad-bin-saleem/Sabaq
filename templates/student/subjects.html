@@ -1,0 +1,17 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}Subjects{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My subjects</h1><p>All the subjects you are enrolled in</p></div></div>
+<div class="grid">
+{% for c in cards %}
+  <a class="card course-card hover-lift" href="{% url 'offering_detail' c.o.pk %}"><span class="top-line"></span>
+    <div class="row"><span class="code-tag">{{ c.o.subject.code }}</span><span class="pill">{{ c.o.term }}</span></div>
+    <h3>{{ c.o.subject.title }}</h3>
+    <div class="meta">{{ c.o.teacher.display_name }}<br>{{ c.o.schedule|default:"" }}{% if c.o.room %} · Room {{ c.o.room }}{% endif %}</div>
+    <div class="mini">{% include 'partials/ring.html' with pct=c.att.percent %}<span class="lbl">Attendance</span>
+      {% include 'partials/ring.html' with pct=c.marks.percent %}<span class="lbl">Marks</span></div>
+  </a>
+{% empty %}<div class="card empty"><span class="big">📚</span>No subjects yet.</div>{% endfor %}
+</div>
+{% endblock %}

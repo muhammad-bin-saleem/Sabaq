@@ -1,0 +1,69 @@
+{% load static ui %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}Dashboard{% endblock %} · {{ SITE_NAME }}</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#4f46e5">
+  <link rel="icon" href="{% static 'icons/icon-192.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'icons/icon-192.png' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head>
+<body data-role="{{ role }}" data-uid="{{ user.id }}">
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{% url 'home' %}">{% include 'partials/logo.html' with uid='s' %}<span>{{ SITE_NAME }}</span></a>
+    <span class="role-chip">{{ role }} portal</span>
+    <nav>
+      {% for item in nav %}
+        <a class="nav-item{% if item.active %} active{% endif %}" href="{{ item.url }}">{% icon item.icon %}<span>{{ item.label }}</span>
+          {% if item.label == 'Approvals' and pending_count %}<b class="badge">{{ pending_count }}</b>{% endif %}</a>
+      {% endfor %}
+    </nav>
+    <div class="side-foot">
+      {% if role == 'admin' %}
+        <a href="/manage/">{% icon 'database' 18 %} Data manager</a>
+        <a href="/cms/">{% icon 'edit' 18 %} Content (Wagtail)</a>
+      {% elif role == 'teacher' %}
+        <a href="/cms/">{% icon 'edit' 18 %} Lesson editor (Wagtail)</a>
+      {% endif %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+        <a href="#" onclick="this.closest('form').requestSubmit();return false;">{% icon 'logout' 18 %} Log out</a></form>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn" id="menu-btn" aria-label="Menu">{% icon 'menu' %}</button>
+      <div class="spacer"></div>
+      <span id="net-status" class="net online">Online</span>
+      <span id="pending" class="net pending" hidden></span>
+      <button class="icon-btn" data-theme-toggle aria-label="Toggle dark mode">{% icon 'moon' %}</button>
+      <a class="user-chip" href="{% url 'profile' %}" title="My profile">
+        <span class="avatar">{{ user.initials }}</span>
+        <span><span class="name">{{ user.display_name }}</span><br><span class="who">{{ role }}</span></span>
+      </a>
+    </header>
+    <main class="content">
+      {% if messages %}<div class="messages">{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="Main">
+  {% for item in nav|slice:":5" %}<a href="{{ item.url }}" class="{% if item.active %}active{% endif %}">{% icon item.icon 22 %}<span>{{ item.label }}</span></a>{% endfor %}
+</nav>
+
+{% if role == 'student' or role == 'teacher' %}{% block chatfab %}<div id="chat-root" data-mode="{{ role }}" data-offering="{% block chat_offering %}{% endblock %}" data-lesson="{% block chat_lesson %}{% endblock %}"></div>{% endblock %}{% endif %}
+
+<script src="{% static 'js/app.js' %}"></script>
+<script src="{% static 'js/offline.js' %}"></script>
+<script src="{% static 'js/chat.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

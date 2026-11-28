@@ -1,0 +1,22 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}Approvals{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Account approvals</h1><p>Only approved people can log in. This keeps unauthorized users out.</p></div></div>
+<div class="stack">
+{% for u in pending %}
+  <div class="card reveal"><div class="row">
+    <span class="avatar">{{ u.initials }}</span>
+    <div class="grow"><strong>{{ u.display_name }}</strong> <span class="pill {% if u.role == 'teacher' %}ai{% endif %}">{{ u.role|title }}</span><br>
+      <small class="muted">{{ u.email }}{% if u.phone %} · {{ u.phone }}{% endif %} · @{{ u.username }} · requested {{ u.date_joined|date:"d M, H:i" }}</small><br>
+      <small>{% if u.student_profile %}Roll {{ u.student_profile.roll_no }} · {{ u.student_profile.program.code }} · Semester {{ u.student_profile.semester_no }}{% elif u.teacher_profile %}Department: {{ u.teacher_profile.department }}{% endif %}</small></div>
+    <form method="post" class="row">{% csrf_token %}<input type="hidden" name="user_id" value="{{ u.pk }}">
+      <button name="action" value="approve" class="btn ok sm">{% icon 'check' 16 %} Approve</button>
+      <button name="action" value="reject" class="btn danger sm">{% icon 'x' 16 %} Reject</button></form></div></div>
+{% empty %}<div class="card empty"><span class="big">✅</span>No pending requests.</div>{% endfor %}
+</div>
+{% if decided %}<h2 style="margin-top:28px">Recent decisions</h2><div class="card"><div class="list">
+  {% for u in decided %}<div class="list-item"><span class="avatar">{{ u.initials }}</span><span class="grow"><strong>{{ u.display_name }}</strong><small>{{ u.role|title }}</small></span>
+    <span class="pill {% if u.approval_status == 'approved' %}ok{% else %}bad{% endif %}">{{ u.approval_status }}</span>
+    <form method="post">{% csrf_token %}<input type="hidden" name="user_id" value="{{ u.pk }}"><button name="action" value="{% if u.approval_status == 'approved' %}reject{% else %}approve{% endif %}" class="btn ghost sm">{% if u.approval_status == 'approved' %}Revoke{% else %}Approve{% endif %}</button></form></div>{% endfor %}</div></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}Assignments{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Assignments</h1><p>Everything due across your subjects</p></div></div>
+<div class="chips" data-filter-group=".af-item" style="margin-bottom:14px">
+  <button class="chip on" data-f="all">All</button><button class="chip" data-f="pending">Pending</button>
+  <button class="chip" data-f="submitted">Submitted</button><button class="chip" data-f="graded">Graded</button><button class="chip" data-f="overdue">Overdue</button>
+</div>
+<div class="stack">
+{% for r in rows %}
+  <a class="card hover-lift af-item" data-status="{{ r.status }}" href="{% url 'assignment_detail' r.a.pk %}"><span class="top-line"></span>
+    <div class="row"><span class="ic" style="width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--accent)">{% icon 'clipboard' %}</span>
+      <div class="grow"><strong>{{ r.a.title }}</strong><br><small class="muted">{{ r.a.offering.subject.code }} · {% if r.a.due_date %}due {{ r.a.due_date|date:"d M Y" }}{% else %}no due date{% endif %}</small></div>
+      {% if r.s and r.s.marks is not None %}<b>{{ r.s.marks|floatformat:"-1" }}/{{ r.a.max_marks }}</b>{% endif %}
+      <span class="pill {% if r.status == 'graded' %}ok{% elif r.status == 'overdue' %}bad{% elif r.status == 'submitted' %}{% else %}warn{% endif %}">{{ r.status }}</span></div></a>
+{% empty %}<div class="card empty"><span class="big">🎉</span>No assignments.</div>{% endfor %}
+</div>
+{% endblock %}

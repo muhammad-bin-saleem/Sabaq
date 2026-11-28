@@ -1,0 +1,45 @@
+{% extends 'auth/base.html' %}
+{% load ui %}
+{% block title %}Create account{% endblock %}
+{% block card %}
+<div class="seg"><a href="{% url 'login' %}">Login</a><a class="on" href="{% url 'signup' %}">Create account</a></div>
+<h1>Create your account</h1>
+<p class="muted">Choose your role, then fill in your details.</p>
+<form method="post" novalidate>{% csrf_token %}
+  {% if form.non_field_errors %}<div class="msg error">{{ form.non_field_errors.0 }}</div>{% endif %}
+  <div class="role-pick">
+    {% for r in form.role %}
+      <label><input type="radio" name="role" value="{{ r.data.value }}" {% if r.data.selected %}checked{% endif %}>
+        <span>{% if r.data.value == 'student' %}{% icon 'cap' 20 %}{% else %}{% icon 'book' 20 %}{% endif %} {{ r.choice_label }}</span></label>
+    {% endfor %}
+  </div>
+  <div class="field-row">
+    {% include 'partials/field.html' with field=form.first_name %}
+    {% include 'partials/field.html' with field=form.last_name %}
+  </div>
+  {% include 'partials/field.html' with field=form.username %}
+  <div class="field-row">
+    {% include 'partials/field.html' with field=form.email %}
+    {% include 'partials/field.html' with field=form.phone %}
+  </div>
+
+  <div class="group" data-role="student">
+    {% include 'partials/field.html' with field=form.roll_no %}
+    <div class="field-row">
+      {% include 'partials/field.html' with field=form.program %}
+      {% include 'partials/field.html' with field=form.semester_no %}
+    </div>
+  </div>
+  <div class="group" data-role="teacher">
+    {% include 'partials/field.html' with field=form.department %}
+    {% include 'partials/field.html' with field=form.teacher_code %}
+  </div>
+
+  <div class="field-row">
+    {% include 'partials/field.html' with field=form.password1 %}
+    {% include 'partials/field.html' with field=form.password2 %}
+  </div>
+  <button class="btn block">Request account</button>
+  <p class="muted small center" style="margin-top:14px">{% icon 'shield' 14 %} Every new account must be approved by the university admin before it can log in.</p>
+</form>
+{% endblock %}

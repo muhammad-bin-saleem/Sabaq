@@ -1,0 +1,19 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}{{ sp.user.display_name }}{% endblock %}
+{% block content %}
+<span class="crumb"><a href="{% url 'admin_students' %}">← Students</a></span>
+<div class="page-head"><div class="row"><span class="avatar" style="width:60px;height:60px;font-size:1.3rem">{{ sp.user.initials }}</span>
+  <div><h1 style="margin:0">{{ sp.user.display_name }}</h1><p>{{ sp.roll_no }} · {{ sp.program.name }} · Semester {{ sp.semester_no }} · {{ sp.user.email }}</p></div></div>
+  <span class="pill ai">Monitoring view (read-only)</span></div>
+<h2>Subjects</h2>
+<div class="table-wrap"><table><thead><tr><th>Subject</th><th>Teacher</th><th>Attendance</th><th>Assignment marks</th></tr></thead><tbody>
+{% for r in rows %}<tr><td><a href="{% url 'admin_offering' r.o.pk %}"><strong>{{ r.o.subject.code }}</strong> {{ r.o.subject.title }}</a></td><td>{{ r.o.teacher.display_name }}</td>
+  <td>{% if r.att.percent is None %}–{% else %}<span class="pill {% if r.att.percent < 75 %}bad{% else %}ok{% endif %}">{{ r.att.percent }}%</span>{% endif %}</td>
+  <td>{% if r.marks.out_of %}{{ r.marks.obtained|floatformat:"-1" }}/{{ r.marks.out_of }}{% else %}–{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4" class="empty">Not enrolled in any subject.</td></tr>{% endfor %}</tbody></table></div>
+<div class="grid cols-2" style="margin-top:22px">
+  <div class="card"><h3>Recent submissions</h3><div class="list">{% for s in subs %}<div class="list-item"><span class="ic">{% icon 'file' %}</span><span class="grow"><strong>{{ s.assignment.title }}</strong><small>{{ s.assignment.offering.subject.code }} · {{ s.submitted_at|date:"d M" }}</small></span>{% if s.marks is not None %}<b>{{ s.marks|floatformat:"-1" }}</b>{% else %}<span class="pill warn">ungraded</span>{% endif %}</div>{% empty %}<div class="empty">None.</div>{% endfor %}</div></div>
+  <div class="card"><h3>Quiz attempts</h3><div class="list">{% for a in attempts %}<div class="list-item"><span class="ic">{% icon 'check-square' %}</span><span class="grow"><strong>{{ a.quiz.lesson.title }}</strong><small>{{ a.created_at|date:"d M" }}</small></span><b>{{ a.score }}/{{ a.total }}</b></div>{% empty %}<div class="empty">None.</div>{% endfor %}</div></div>
+</div>
+{% endblock %}

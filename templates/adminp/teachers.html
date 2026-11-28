@@ -1,0 +1,15 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}Teachers{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Teachers</h1><p>{{ items|length }} found</p></div></div>
+<form class="search"><input type="search" name="q" value="{{ q }}" placeholder="Search teachers"><button class="btn">Search</button></form>
+<div class="grid">
+{% for i in items %}
+  <a class="card hover-lift" href="{% url 'admin_teacher' i.t.pk %}"><span class="top-line"></span>
+    <div class="row"><span class="avatar">{{ i.t.user.initials }}</span><div><strong>{{ i.t.user.display_name }}</strong><br><small class="muted">{{ i.t.department.name }}</small></div></div>
+    <div class="row" style="margin-top:12px"><span class="pill">{{ i.sections }} section{{ i.sections|pluralize }}</span>
+      <span class="pill {% if i.t.user.approval_status == 'approved' %}ok{% else %}warn{% endif %}">{{ i.t.user.approval_status }}</span></div></a>
+{% empty %}<div class="card empty">No teachers found.</div>{% endfor %}
+</div>
+{% endblock %}

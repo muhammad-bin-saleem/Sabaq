@@ -1,0 +1,23 @@
+{% extends 'layout.html' %}
+{% load ui %}
+{% block title %}Results{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My results</h1><p>Marks, quiz scores and attendance for every subject</p></div></div>
+<div class="stack">
+{% for r in rows %}
+  <div class="card reveal"><div class="row"><span class="code-tag">{{ r.o.subject.code }}</span><h3 style="margin:0">{{ r.o.subject.title }}</h3><span class="grow"></span><span class="pill">{{ r.o.term }}</span></div>
+    <div class="grid cols-2" style="margin-top:14px">
+      <div><small class="muted">Assignment marks</small>
+        <div class="bar {{ r.summary.percent|pct_class }}" style="--w:{{ r.summary.percent|default:0 }}%;margin:6px 0"><i></i></div>
+        <b>{% if r.summary.out_of %}{{ r.summary.obtained|floatformat:"-1" }} / {{ r.summary.out_of }} ({{ r.summary.percent }}%){% else %}Not graded yet{% endif %}</b></div>
+      <div><small class="muted">Attendance</small>
+        <div class="bar {{ r.att.percent|pct_class }}" style="--w:{{ r.att.percent|default:0 }}%;margin:6px 0"><i></i></div>
+        <b>{% if r.att.percent is None %}No classes recorded{% else %}{{ r.att.percent }}% ({{ r.att.present }}/{{ r.att.total }}){% endif %}</b></div></div>
+    {% if r.subs or r.quizzes %}<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Item</th><th>Type</th><th>Result</th></tr></thead><tbody>
+      {% for s in r.subs %}<tr><td>{{ s.a.title }}</td><td>Assignment</td><td>{% if s.s and s.s.marks is not None %}{{ s.s.marks|floatformat:"-1" }} / {{ s.a.max_marks }}{% elif s.s %}Submitted{% else %}Not submitted{% endif %}</td></tr>{% endfor %}
+      {% for q in r.quizzes %}<tr><td>{{ q.title }}</td><td>Quiz</td><td>{% if q.best %}{{ q.best.score }} / {{ q.best.total }}{% else %}Not taken{% endif %}</td></tr>{% endfor %}
+    </tbody></table></div>{% endif %}
+  </div>
+{% empty %}<div class="card empty"><span class="big">📊</span>No results yet.</div>{% endfor %}
+</div>
+{% endblock %}

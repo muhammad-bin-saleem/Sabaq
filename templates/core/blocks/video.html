@@ -1,0 +1,15 @@
+{% load ui %}
+<div class="block">
+  {% if value.title %}<h3>{{ value.title }}</h3>{% endif %}
+  {% if value.video_file %}
+    <div class="video-wrap"><video controls preload="metadata" src="{{ value.video_file.url }}"></video></div>
+    <p class="muted small">Video file · can be saved for offline use if it is small.</p>
+  {% elif value.youtube_url %}
+    {% with embed=value.youtube_url|youtube_embed %}
+      {% if embed %}<div class="video-wrap"><iframe src="{{ embed }}" title="{{ value.title }}" loading="lazy" allowfullscreen
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"></iframe></div>
+        <p class="muted small">YouTube video · needs internet. <a href="{{ value.youtube_url }}" target="_blank" rel="noopener">Open on YouTube</a></p>
+      {% else %}<a class="link-block" href="{{ value.youtube_url }}" target="_blank" rel="noopener">▶ {{ value.title|default:value.youtube_url }}</a>{% endif %}
+    {% endwith %}
+  {% endif %}
+</div>
